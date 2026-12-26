@@ -14,56 +14,107 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Linear/Stripe-style smooth shimmer skeleton */
-@keyframes twiggy-shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+/* Subtle architectural dot grid */
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(37, 99, 235, 0.11) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.dark .bg-dot-grid {
+  background-image: radial-gradient(rgba(96, 165, 250, 0.10) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
+/* GPU-accelerated ambient aurora mesh drift */
+@keyframes aurora-drift-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(45px, 28px) scale(1.12); }
+}
+@keyframes aurora-drift-2 {
+  0%, 100% { transform: translate(0, 0) scale(1.05); }
+  50% { transform: translate(-40px, -24px) scale(0.95); }
+}
+@keyframes aurora-drift-3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(24px, -36px) scale(1.08); }
+}
+.aurora-1 { animation: aurora-drift-1 14s ease-in-out infinite; }
+.aurora-2 { animation: aurora-drift-2 18s ease-in-out infinite; }
+.aurora-3 { animation: aurora-drift-3 16s ease-in-out infinite; }
+
+/* Breathing Apple-Intelligence-inspired conic halo */
+@keyframes orb-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.orb-conic {
+  animation: orb-spin 8s linear infinite;
+}
+
+/* Voice listening live waveform bars */
+@keyframes voice-wave {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+.voice-bar {
+  animation: voice-wave 0.75s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Crisp glass surface helpers */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(37, 99, 235, 0.12);
+  box-shadow: 0 12px 40px -18px rgba(30, 64, 175, 0.16), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+.dark .glass-panel {
+  background: rgba(12, 18, 34, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(96, 165, 250, 0.14);
+  box-shadow: 0 18px 48px -20px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(147, 197, 253, 0.08) inset;
+}
+
+/* Linear/Stripe-style smooth shimmer skeleton */
+@keyframes twiggy-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(24, 24, 27, 0.05) 25%,
-    rgba(24, 24, 27, 0.11) 50%,
-    rgba(24, 24, 27, 0.05) 75%
+    rgba(37, 99, 235, 0.05) 25%,
+    rgba(37, 99, 235, 0.13) 50%,
+    rgba(37, 99, 235, 0.05) 75%
   );
   background-size: 200% 100%;
   animation: twiggy-shimmer 1.5s infinite linear;
 }
-
 .dark .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.10) 50%,
-    rgba(255, 255, 255, 0.04) 75%
+    rgba(96, 165, 250, 0.05) 25%,
+    rgba(96, 165, 250, 0.14) 50%,
+    rgba(96, 165, 250, 0.05) 75%
   );
   background-size: 200% 100%;
   animation: twiggy-shimmer 1.5s infinite linear;
 }
 
-/* Crisp custom scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+/* Clean custom scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(24, 24, 27, 0.16);
+  background: rgba(37, 99, 235, 0.18);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(24, 24, 27, 0.28);
+  background: rgba(37, 99, 235, 0.34);
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(96, 165, 250, 0.22);
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.26);
+  background: rgba(96, 165, 250, 0.40);
 }
