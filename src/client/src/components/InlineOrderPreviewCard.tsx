@@ -78,11 +78,11 @@ export const InlineOrderPreviewCard: React.FC<Props> = ({ preview, onPlaced, onT
       initial={{ opacity: 0, y: 12, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-      className="mt-2.5 max-w-lg rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50/80 via-white to-amber-50/40 dark:border-orange-500/30 dark:from-[#191d28] dark:via-[#151821] dark:to-[#191815] p-4 shadow-md shadow-orange-500/5"
+      className="mt-2.5 max-w-lg rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50/80 via-white to-sky-50/40 dark:border-blue-500/30 dark:from-[#191d28] dark:via-[#151821] dark:to-[#191815] p-4 shadow-md shadow-blue-500/5"
     >
       <div className="flex items-start justify-between gap-2 mb-2.5">
         <div className="min-w-0">
-          <div className="text-[10px] uppercase tracking-wider font-semibold text-orange-600 dark:text-orange-400">
+          <div className="text-[10px] uppercase tracking-wider font-semibold text-blue-600 dark:text-blue-400">
             Verified Order Preview
           </div>
           <div className="text-sm font-bold text-zinc-900 dark:text-white truncate">
@@ -127,7 +127,7 @@ export const InlineOrderPreviewCard: React.FC<Props> = ({ preview, onPlaced, onT
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] text-zinc-500 mb-3">
         <span className="inline-flex items-center gap-1">
-          <Clock className="w-3 h-3 text-orange-500" />
+          <Clock className="w-3 h-3 text-blue-500" />
           ETA ~{preview.estimated_eta_minutes} min
         </span>
         <span className="inline-flex items-center gap-1 truncate max-w-full">
@@ -165,7 +165,7 @@ export const InlineOrderPreviewCard: React.FC<Props> = ({ preview, onPlaced, onT
         whileTap={{ scale: 0.97 }}
         disabled={placing || (preview.requires_high_value_ack && !highValueAck)}
         onClick={handleConfirm}
-        className="w-full rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 py-2.5 text-xs font-bold text-white hover:brightness-105 transition shadow-md shadow-orange-500/20 disabled:opacity-40 tabular-nums"
+        className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 py-2.5 text-xs font-bold text-white hover:brightness-105 transition shadow-md shadow-blue-500/20 disabled:opacity-40 tabular-nums"
       >
         {placing ? 'Placing order…' : `Confirm & Place Order · ₹${preview.total}`}
       </motion.button>

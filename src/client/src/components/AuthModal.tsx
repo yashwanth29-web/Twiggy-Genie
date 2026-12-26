@@ -88,7 +88,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_rgba(249,115,22,0.14),_transparent_58%),#f8f7f4] dark:bg-[radial-gradient(ellipse_at_top,_rgba(249,115,22,0.16),_transparent_55%),#0c0d10] transition-colors">
+    <div className="min-h-screen relative flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.14),_transparent_58%),#f8f7f4] dark:bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.16),_transparent_55%),#0c0d10] transition-colors">
       <button
         type="button"
         onClick={onToggleTheme}
@@ -101,7 +101,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
       <div className="w-full max-w-md rounded-3xl border border-zinc-200/80 bg-white/95 dark:border-white/10 dark:bg-[#12141a]/95 backdrop-blur-xl p-7 shadow-xl shadow-zinc-200/60 dark:shadow-2xl dark:shadow-black/50">
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-lg shadow-orange-500/25">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center shadow-lg shadow-blue-500/25">
             <Sparkles className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -117,7 +117,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
           type="button"
           onClick={handleDemo}
           disabled={loading}
-          className="w-full mb-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-2.5 text-sm font-semibold text-white hover:brightness-105 transition shadow-lg shadow-orange-500/20 disabled:opacity-60"
+          className="w-full mb-4 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2.5 text-sm font-semibold text-white hover:brightness-105 transition shadow-lg shadow-blue-500/20 disabled:opacity-60"
         >
           Instant Demo Login (Veg · No Peanut · Bengaluru)
         </button>
@@ -155,7 +155,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               placeholder="Full name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-black/30 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-orange-500 focus:bg-white dark:focus:bg-black/40 focus:outline-none"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-black/30 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-blue-500 focus:bg-white dark:focus:bg-black/40 focus:outline-none"
             />
           )}
           <input
@@ -164,7 +164,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             placeholder="Email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-black/30 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-orange-500 focus:bg-white dark:focus:bg-black/40 focus:outline-none"
+            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-black/30 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-blue-500 focus:bg-white dark:focus:bg-black/40 focus:outline-none"
           />
           <input
             type="password"
@@ -173,7 +173,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-black/30 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-orange-500 focus:bg-white dark:focus:bg-black/40 focus:outline-none"
+            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-black/30 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:border-blue-500 focus:bg-white dark:focus:bg-black/40 focus:outline-none"
           />
 
           {mode === 'signup' && (
@@ -184,7 +184,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   <select
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-[#0e1015] px-3 py-2 text-xs text-zinc-900 dark:text-white focus:border-orange-500 focus:outline-none"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-[#0e1015] px-3 py-2 text-xs text-zinc-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   >
                     {CITIES.map((c) => (
                       <option key={c} value={c}>
@@ -198,7 +198,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   <select
                     value={diet}
                     onChange={(e) => setDiet(e.target.value)}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-[#0e1015] px-3 py-2 text-xs text-zinc-900 dark:text-white focus:border-orange-500 focus:outline-none"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-[#0e1015] px-3 py-2 text-xs text-zinc-900 dark:text-white focus:border-blue-500 focus:outline-none"
                   >
                     {DIET_VALUES.map((d) => (
                       <option key={d} value={d}>
@@ -244,7 +244,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   max={50000}
                   value={budget}
                   onChange={(e) => setBudget(Number(e.target.value) || 500)}
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-black/30 px-3 py-2 text-xs text-zinc-900 dark:text-white focus:border-orange-500 focus:outline-none"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-black/30 px-3 py-2 text-xs text-zinc-900 dark:text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -274,7 +274,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             type="button"
             onClick={handleFreshEval}
             disabled={loading}
-            className="text-orange-600 hover:text-orange-500 dark:text-orange-400 dark:hover:text-orange-300 font-medium"
+            className="text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300 font-medium"
           >
             Fresh Eval Token →
           </button>
@@ -421,7 +421,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ user, onClose, onUpd
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-400 disabled:opacity-60"
+              className="rounded-xl bg-blue-500 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-400 disabled:opacity-60"
             >
               {saving ? 'Saving...' : 'Save Profile'}
             </button>

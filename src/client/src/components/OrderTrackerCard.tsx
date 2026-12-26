@@ -63,7 +63,7 @@ export const OrderTrackerCard: React.FC<Props> = ({ order, onCancel, compact }) 
           ? 'border-rose-200 bg-rose-50/70 dark:border-rose-500/25 dark:bg-rose-500/[0.04]'
           : isDelivered
           ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/25 dark:bg-emerald-500/[0.05]'
-          : 'border-orange-200 bg-gradient-to-br from-orange-50 via-white to-amber-50/40 dark:border-orange-500/25 dark:from-orange-500/[0.09] dark:via-[#151821] dark:to-transparent'
+          : 'border-blue-200 bg-gradient-to-br from-blue-50 via-white to-sky-50/40 dark:border-blue-500/25 dark:from-blue-500/[0.10] dark:via-[#151821] dark:to-transparent'
       } ${compact ? 'p-3.5' : 'p-4'}`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -71,11 +71,11 @@ export const OrderTrackerCard: React.FC<Props> = ({ order, onCancel, compact }) 
           <div className="flex items-center gap-2 flex-wrap">
             {isLive ? (
               <span className="relative flex h-2.5 w-2.5 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-500" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500" />
               </span>
             ) : (
-              <Package className="w-4 h-4 text-orange-500 dark:text-orange-400 shrink-0" />
+              <Package className="w-4 h-4 text-blue-500 dark:text-blue-400 shrink-0" />
             )}
             <span className="font-mono text-xs font-semibold text-zinc-700 dark:text-zinc-200">{order.id}</span>
             <span
@@ -84,7 +84,7 @@ export const OrderTrackerCard: React.FC<Props> = ({ order, onCancel, compact }) 
                   ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'
                   : isDelivered
                   ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
-                  : 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300'
+                  : 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300'
               }`}
             >
               {STAGE_LABELS[order.status] ?? order.status}
@@ -98,7 +98,7 @@ export const OrderTrackerCard: React.FC<Props> = ({ order, onCancel, compact }) 
         <div className="text-right shrink-0">
           <div className="text-sm font-bold text-zinc-900 dark:text-white tabular-nums">₹{order.total}</div>
           {isLive && (
-            <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-orange-600 dark:text-orange-300 tabular-nums">
+            <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-blue-300 tabular-nums">
               <Clock className="w-3 h-3" />
               {order.remaining_eta_minutes} min
             </div>
@@ -114,7 +114,7 @@ export const OrderTrackerCard: React.FC<Props> = ({ order, onCancel, compact }) 
               className={`h-full rounded-full transition-all duration-700 ease-out ${
                 isDelivered
                   ? 'bg-emerald-500'
-                  : 'bg-gradient-to-r from-orange-500 to-amber-400'
+                  : 'bg-gradient-to-r from-blue-600 to-sky-400'
               }`}
               style={{ width: `${progressPct}%` }}
             />
@@ -129,7 +129,7 @@ export const OrderTrackerCard: React.FC<Props> = ({ order, onCancel, compact }) 
                     idx === currentIdx
                       ? isDelivered
                         ? 'text-emerald-700 dark:text-emerald-300 font-semibold'
-                        : 'text-orange-600 dark:text-orange-300 font-semibold'
+                        : 'text-blue-600 dark:text-blue-300 font-semibold'
                       : done
                       ? 'text-zinc-600 dark:text-zinc-400'
                       : 'text-zinc-400 dark:text-zinc-600'

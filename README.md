@@ -9,7 +9,7 @@
 > 3. **Genie Web Agent** — streaming Gemini agent calling the real `/mcp` endpoint, with Framer Motion UI, inline dish carousel, 1-click order preview card + confetti, live cart & free-delivery bar, SSE tracking, **Hinglish**, **Voice ordering**, **Group Orders**, and **Live Weather suggestions**.
 
 ![Tests](https://img.shields.io/badge/tests-18%2F18%20passing-10b981)
-![Red Team](https://img.shields.io/badge/MCP%20attack%20lab-12%2F12%20blocked-f97316)
+![Red Team](https://img.shields.io/badge/MCP%20attack%20lab-12%2F12%20blocked-2563eb)
 ![Evals](https://img.shields.io/badge/evals-25%2F28%20(0%20safety%20violations)-0ea5e9)
 ![License](https://img.shields.io/badge/license-MIT-zinc)
 

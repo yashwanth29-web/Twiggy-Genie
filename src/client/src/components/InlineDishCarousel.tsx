@@ -134,7 +134,7 @@ export const InlineDishCarousel: React.FC<Props> = ({ dishes, onCartUpdated, onT
                 <SpicePips level={d.spice_level} />
                 {d.eta_minutes !== undefined && (
                   <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-zinc-500 tabular-nums">
-                    <Clock className="w-2.5 h-2.5 text-orange-500" />
+                    <Clock className="w-2.5 h-2.5 text-blue-500" />
                     {d.eta_minutes}m
                   </span>
                 )}
@@ -154,7 +154,7 @@ export const InlineDishCarousel: React.FC<Props> = ({ dishes, onCartUpdated, onT
                   justAdded
                     ? 'bg-emerald-600 text-white'
                     : d.restaurant_open
-                    ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm shadow-orange-500/20 hover:brightness-105'
+                    ? 'bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-sm shadow-blue-500/20 hover:brightness-105'
                     : 'bg-zinc-200 text-zinc-500 cursor-not-allowed dark:bg-white/10 dark:text-zinc-500'
                 }`}
               >

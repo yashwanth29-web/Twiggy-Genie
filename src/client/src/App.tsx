@@ -75,7 +75,7 @@ function renderMessageText(text: string) {
             return (
               <code
                 key={i}
-                className="rounded bg-zinc-100 text-orange-700 dark:bg-white/10 dark:text-orange-200 px-1.5 py-0.5 font-mono text-[11.5px]"
+                className="rounded bg-zinc-100 text-blue-700 dark:bg-white/10 dark:text-blue-200 px-1.5 py-0.5 font-mono text-[11.5px]"
               >
                 {part.slice(1, -1)}
               </code>
@@ -87,7 +87,7 @@ function renderMessageText(text: string) {
         if (isBullet) {
           return (
             <div key={idx} className="flex items-start gap-2 pl-1">
-              <span className="mt-2 h-1.5 w-1.5 rounded-full bg-orange-500 dark:bg-orange-400 shrink-0" />
+              <span className="mt-2 h-1.5 w-1.5 rounded-full bg-blue-500 dark:bg-blue-400 shrink-0" />
               <span>{rendered}</span>
             </div>
           );
@@ -569,17 +569,17 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="h-screen flex flex-col bg-[radial-gradient(ellipse_at_top_left,_rgba(249,115,22,0.06),_transparent_45%),radial-gradient(ellipse_at_bottom_right,_rgba(251,191,36,0.05),_transparent_45%),#f8f7f4] text-zinc-900 dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(249,115,22,0.08),_transparent_45%),#0c0d10] dark:text-zinc-100 overflow-hidden transition-colors">
+    <div className="h-screen flex flex-col bg-[radial-gradient(ellipse_at_top_left,_rgba(37,99,235,0.06),_transparent_45%),radial-gradient(ellipse_at_bottom_right,_rgba(56,189,248,0.05),_transparent_45%),#f8f7f4] text-zinc-900 dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(37,99,235,0.08),_transparent_45%),#0c0d10] dark:text-zinc-100 overflow-hidden transition-colors">
       {/* Top Bar */}
       <header className="h-14 shrink-0 border-b border-zinc-200/80 bg-white/90 dark:border-white/8 dark:bg-[#101218]/90 backdrop-blur px-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-md shadow-orange-500/20">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center shadow-md shadow-blue-500/20">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
           <div className="leading-tight">
             <div className="font-display text-sm font-extrabold text-zinc-900 dark:text-white tracking-tight flex items-center gap-1.5">
               Twiggy Genie
-              <span className="rounded-full bg-orange-100 border border-orange-200 text-orange-700 dark:bg-orange-500/15 dark:border-orange-500/30 dark:text-orange-300 px-1.5 py-0.2 text-[9px] font-semibold">
+              <span className="rounded-full bg-blue-100 border border-blue-200 text-blue-700 dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-blue-300 px-1.5 py-0.2 text-[9px] font-semibold">
                 MCP
               </span>
             </div>
@@ -591,12 +591,12 @@ export function App() {
           <button
             type="button"
             onClick={() => setShowBrowse(true)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-200 dark:hover:bg-orange-500/25 px-3 py-1 text-xs font-semibold transition"
+            className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-200 dark:hover:bg-blue-500/25 px-3 py-1 text-xs font-semibold transition"
             title="Browse restaurants & menus (Ctrl+K)"
           >
             <Store className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Browse</span>
-            <kbd className="hidden md:inline-block rounded bg-orange-200/60 dark:bg-white/10 px-1 py-0.2 font-mono text-[9.5px] font-medium">
+            <kbd className="hidden md:inline-block rounded bg-blue-200/60 dark:bg-white/10 px-1 py-0.2 font-mono text-[9.5px] font-medium">
               ⌘K
             </kbd>
           </button>
@@ -652,7 +652,7 @@ export function App() {
             onClick={() => setSpeakReplies((v) => !v)}
             className={`p-1.5 rounded-lg border transition ${
               speakReplies
-                ? 'border-orange-300 bg-orange-50 text-orange-600 dark:border-orange-500/40 dark:bg-orange-500/15 dark:text-orange-300'
+                ? 'border-blue-300 bg-blue-50 text-blue-600 dark:border-blue-500/40 dark:bg-blue-500/15 dark:text-blue-300'
                 : 'border-zinc-200 bg-zinc-50 text-zinc-500 hover:text-zinc-900 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-400 dark:hover:text-white'
             }`}
             title={speakReplies ? 'Voice replies ON' : 'Voice replies OFF'}
@@ -725,15 +725,15 @@ export function App() {
           <div className="flex-1 overflow-y-auto px-4 py-5 space-y-5">
             {messages.length === 0 ? (
               <div className="max-w-2xl mx-auto pt-8 text-center">
-                <div className="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-100 to-amber-50 border border-orange-200 dark:from-orange-500/20 dark:to-amber-500/10 dark:border-orange-500/30 items-center justify-center mb-4">
-                  <Flame className="w-7 h-7 text-orange-500 dark:text-orange-400" />
+                <div className="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-100 to-sky-50 border border-blue-200 dark:from-blue-500/20 dark:to-sky-500/10 dark:border-blue-500/30 items-center justify-center mb-4">
+                  <Flame className="w-7 h-7 text-blue-500 dark:text-blue-400" />
                 </div>
                 <h2 className="font-display text-2xl font-bold text-zinc-900 dark:text-white mb-2">
                   What are you craving in {user.city}?
                 </h2>
                 <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-6">
                   Ask in English or Hinglish — or hit the mic to order by voice. Every cart action runs through{' '}
-                  <code className="text-orange-600 dark:text-orange-300 font-mono">/mcp</code> with hard-coded diet,
+                  <code className="text-blue-600 dark:text-blue-300 font-mono">/mcp</code> with hard-coded diet,
                   allergen, confirmation &amp; injection guardrails.
                 </p>
 
@@ -743,7 +743,7 @@ export function App() {
                       key={p}
                       type="button"
                       onClick={() => handleSend(p)}
-                      className="rounded-xl border border-zinc-200 bg-white shadow-sm hover:border-orange-300 hover:bg-orange-50/40 dark:border-white/8 dark:bg-white/[0.03] dark:shadow-none dark:hover:bg-white/[0.07] dark:hover:border-orange-500/30 px-3.5 py-2.5 text-xs text-zinc-700 dark:text-zinc-300 transition"
+                      className="rounded-xl border border-zinc-200 bg-white shadow-sm hover:border-blue-300 hover:bg-blue-50/40 dark:border-white/8 dark:bg-white/[0.03] dark:shadow-none dark:hover:bg-white/[0.07] dark:hover:border-blue-500/30 px-3.5 py-2.5 text-xs text-zinc-700 dark:text-zinc-300 transition"
                     >
                       “{p}”
                     </button>
@@ -752,11 +752,11 @@ export function App() {
 
                 {/* G2 Preference Memory: "Your usual" */}
                 {prefs && prefs.order_count > 0 && prefs.frequent_dishes[0] && (
-                  <div className="mt-5 rounded-2xl border border-orange-200 bg-orange-50/70 dark:border-orange-500/25 dark:bg-orange-500/[0.06] px-4 py-3 flex items-center justify-between gap-3 text-left">
+                  <div className="mt-5 rounded-2xl border border-blue-200 bg-blue-50/70 dark:border-blue-500/25 dark:bg-blue-500/[0.06] px-4 py-3 flex items-center justify-between gap-3 text-left">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <History className="w-4 h-4 text-orange-600 dark:text-orange-400 shrink-0" />
+                      <History className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                       <div className="min-w-0">
-                        <div className="text-[10px] uppercase tracking-wider font-semibold text-orange-700 dark:text-orange-300">
+                        <div className="text-[10px] uppercase tracking-wider font-semibold text-blue-700 dark:text-blue-300">
                           Your usual
                         </div>
                         <div className="text-xs font-semibold text-zinc-900 dark:text-white truncate">
@@ -771,7 +771,7 @@ export function App() {
                           `Order my usual ${prefs.frequent_dishes[0].name} from ${prefs.favorite_restaurants[0]?.name}`
                         )
                       }
-                      className="shrink-0 rounded-lg bg-orange-500 hover:bg-orange-400 px-3 py-1.5 text-[11px] font-semibold text-white transition"
+                      className="shrink-0 rounded-lg bg-blue-600 hover:bg-blue-500 px-3 py-1.5 text-[11px] font-semibold text-white transition"
                     >
                       Order again
                     </button>
@@ -794,7 +794,7 @@ export function App() {
                       {suggestions.dishes.map((d) => (
                         <div
                           key={d.id}
-                          className="rounded-xl border border-zinc-200 bg-white shadow-sm hover:border-orange-300 dark:border-white/8 dark:bg-[#14161d] px-3 py-2.5 flex items-center justify-between gap-2 transition"
+                          className="rounded-xl border border-zinc-200 bg-white shadow-sm hover:border-blue-300 dark:border-white/8 dark:bg-[#14161d] px-3 py-2.5 flex items-center justify-between gap-2 transition"
                         >
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 min-w-0">
@@ -812,7 +812,7 @@ export function App() {
                           <button
                             type="button"
                             onClick={() => handleQuickAddDish(d)}
-                            className="shrink-0 rounded-lg bg-zinc-900 hover:bg-orange-500 text-white dark:bg-white/10 dark:hover:bg-orange-500 px-2.5 py-1 text-[11px] font-semibold transition"
+                            className="shrink-0 rounded-lg bg-zinc-900 hover:bg-blue-500 text-white dark:bg-white/10 dark:hover:bg-blue-500 px-2.5 py-1 text-[11px] font-semibold transition"
                           >
                             + Add
                           </button>
@@ -867,7 +867,7 @@ export function App() {
                       <div
                         className={
                           m.role === 'user'
-                            ? 'max-w-[82%] rounded-2xl rounded-tr-sm bg-gradient-to-br from-orange-500 to-amber-500 px-4 py-2.5 text-white shadow-md shadow-orange-500/20'
+                            ? 'max-w-[82%] rounded-2xl rounded-tr-sm bg-gradient-to-br from-blue-600 to-sky-500 px-4 py-2.5 text-white shadow-md shadow-blue-500/20'
                             : 'max-w-[94%] w-full'
                         }
                       >
@@ -883,7 +883,7 @@ export function App() {
                             renderMessageText(m.content)
                           ) : (
                             <span className="inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-                              <span className="h-1.5 w-1.5 rounded-full bg-orange-500 dark:bg-orange-400 animate-pulse" />
+                              <span className="h-1.5 w-1.5 rounded-full bg-blue-500 dark:bg-blue-400 animate-pulse" />
                               Thinking &amp; calling MCP tools...
                             </span>
                           )}
@@ -926,7 +926,7 @@ export function App() {
                                 whileHover={{ scale: 1.03, y: -1 }}
                                 whileTap={{ scale: 0.96 }}
                                 onClick={() => handleSend(chip)}
-                                className="rounded-full border border-zinc-200/90 bg-white/90 hover:border-orange-300 hover:text-orange-700 hover:bg-orange-50/70 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-orange-500/40 dark:hover:text-orange-300 px-3 py-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-300 shadow-xs transition"
+                                className="rounded-full border border-zinc-200/90 bg-white/90 hover:border-blue-300 hover:text-blue-700 hover:bg-blue-50/70 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-blue-500/40 dark:hover:text-blue-300 px-3 py-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-300 shadow-xs transition"
                               >
                                 {chip}
                               </motion.button>
@@ -983,13 +983,13 @@ export function App() {
                     ? 'Listening...'
                     : 'Ask Genie in English or Hinglish... (e.g. "spicy veg under 300")'
                 }
-                className="flex-1 rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-900 placeholder-zinc-400 focus:bg-white focus:border-orange-500 dark:border-white/10 dark:bg-black/40 dark:text-white dark:placeholder-zinc-500 dark:focus:border-orange-500/60 px-4 py-2.5 text-sm focus:outline-none disabled:opacity-60"
+                className="flex-1 rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-900 placeholder-zinc-400 focus:bg-white focus:border-blue-500 dark:border-white/10 dark:bg-black/40 dark:text-white dark:placeholder-zinc-500 dark:focus:border-blue-500/60 px-4 py-2.5 text-sm focus:outline-none disabled:opacity-60"
               />
 
               <button
                 type="submit"
                 disabled={streaming || !input.trim()}
-                className="shrink-0 rounded-xl bg-orange-500 hover:bg-orange-400 px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-40 flex items-center gap-1.5 shadow-sm shadow-orange-500/20"
+                className="shrink-0 rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-40 flex items-center gap-1.5 shadow-sm shadow-blue-500/20"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -1023,7 +1023,7 @@ export function App() {
                     <motion.span
                       layoutId="activeSideTab"
                       transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                      className="absolute inset-0 rounded-lg bg-zinc-900 dark:bg-gradient-to-r dark:from-orange-500 dark:to-amber-500 shadow-sm"
+                      className="absolute inset-0 rounded-lg bg-zinc-900 dark:bg-gradient-to-r dark:from-blue-600 dark:to-sky-500 shadow-sm"
                     />
                   )}
                   <span className="relative z-10">{t.label}</span>
@@ -1049,9 +1049,9 @@ export function App() {
                       <motion.div
                         animate={{ y: [0, -6, 0] }}
                         transition={{ repeat: Infinity, duration: 3.2, ease: 'easeInOut' }}
-                        className="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-100 to-amber-50 border border-orange-200/80 dark:from-orange-500/20 dark:to-amber-500/10 dark:border-orange-500/30 items-center justify-center mb-3 shadow-sm"
+                        className="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-100 to-sky-50 border border-blue-200/80 dark:from-blue-500/20 dark:to-sky-500/10 dark:border-blue-500/30 items-center justify-center mb-3 shadow-sm"
                       >
-                        <ShoppingBag className="w-6 h-6 text-orange-500 dark:text-orange-400" />
+                        <ShoppingBag className="w-6 h-6 text-blue-500 dark:text-blue-400" />
                       </motion.div>
                       <p className="text-sm font-bold text-zinc-800 dark:text-zinc-200">Your cart is empty</p>
                       <p className="text-xs text-zinc-500 mt-1 max-w-[230px] mx-auto">
@@ -1073,7 +1073,7 @@ export function App() {
                           <motion.div
                             key={d.id}
                             whileHover={{ x: 2 }}
-                            className="rounded-xl border border-zinc-200/90 bg-zinc-50/70 hover:bg-white hover:border-orange-300 dark:border-white/8 dark:bg-white/[0.03] px-3 py-2.5 flex items-center justify-between gap-2 transition"
+                            className="rounded-xl border border-zinc-200/90 bg-zinc-50/70 hover:bg-white hover:border-blue-300 dark:border-white/8 dark:bg-white/[0.03] px-3 py-2.5 flex items-center justify-between gap-2 transition"
                           >
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
@@ -1090,7 +1090,7 @@ export function App() {
                               type="button"
                               whileTap={{ scale: 0.9 }}
                               onClick={() => handleQuickAddDish(d)}
-                              className="shrink-0 rounded-lg bg-zinc-900 hover:bg-orange-500 text-white dark:bg-white/10 dark:hover:bg-orange-500 px-2.5 py-1 text-[10.5px] font-semibold transition"
+                              className="shrink-0 rounded-lg bg-zinc-900 hover:bg-blue-500 text-white dark:bg-white/10 dark:hover:bg-blue-500 px-2.5 py-1 text-[10.5px] font-semibold transition"
                             >
                               + Add
                             </motion.button>
@@ -1100,9 +1100,9 @@ export function App() {
                     )}
 
                     {/* Quick CTA card: Browse or Group Order */}
-                    <div className="rounded-2xl border border-dashed border-orange-300/80 bg-orange-50/50 dark:border-orange-500/30 dark:bg-orange-500/[0.06] p-3.5 space-y-2">
+                    <div className="rounded-2xl border border-dashed border-blue-300/80 bg-blue-50/50 dark:border-blue-500/30 dark:bg-blue-500/[0.06] p-3.5 space-y-2">
                       <div className="flex items-center gap-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                        <Users className="w-4 h-4 text-orange-500" />
+                        <Users className="w-4 h-4 text-blue-500" />
                         Ordering with friends?
                       </div>
                       <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -1111,7 +1111,7 @@ export function App() {
                       <button
                         type="button"
                         onClick={() => setShowBrowse(true)}
-                        className="w-full rounded-xl bg-white border border-orange-200 text-orange-700 hover:bg-orange-50 dark:bg-orange-500/20 dark:border-orange-500/30 dark:text-orange-200 py-1.5 text-xs font-semibold transition"
+                        className="w-full rounded-xl bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 dark:bg-blue-500/20 dark:border-blue-500/30 dark:text-blue-200 py-1.5 text-xs font-semibold transition"
                       >
                         Explore {user.city} Menus →
                       </button>
@@ -1123,7 +1123,7 @@ export function App() {
                       <div>
                         <div className="text-xs text-zinc-500 dark:text-zinc-400">Ordering from</div>
                         <div className="text-sm font-bold text-zinc-900 dark:text-white">{cart.restaurant_name}</div>
-                        <div className="text-[11px] font-medium text-orange-600 dark:text-orange-300 mt-0.5">
+                        <div className="text-[11px] font-medium text-blue-600 dark:text-blue-300 mt-0.5">
                           ETA ~{cart.estimated_eta_minutes} min · {cart.distance_km} km
                         </div>
                       </div>
@@ -1175,7 +1175,7 @@ export function App() {
                           <div className="h-1.5 w-full rounded-full bg-zinc-200/80 dark:bg-white/10 overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all duration-500 ${
-                                remaining === 0 ? 'bg-emerald-500' : 'bg-gradient-to-r from-orange-500 to-amber-400'
+                                remaining === 0 ? 'bg-emerald-500' : 'bg-gradient-to-r from-blue-600 to-sky-400'
                               }`}
                               style={{ width: `${pct}%` }}
                             />
@@ -1252,7 +1252,7 @@ export function App() {
                     <button
                       type="button"
                       onClick={handleOpenPreview}
-                      className="w-full rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 py-2.5 text-sm font-semibold text-white hover:brightness-105 transition shadow-lg shadow-orange-500/20"
+                      className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 py-2.5 text-sm font-semibold text-white hover:brightness-105 transition shadow-lg shadow-blue-500/20"
                     >
                       Preview &amp; Confirm Order
                     </button>
@@ -1297,7 +1297,7 @@ export function App() {
                     <button
                       type="button"
                       onClick={copyToken}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-orange-600 hover:text-orange-500 dark:text-orange-400 dark:hover:text-orange-300"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300"
                     >
                       <Copy className="w-3 h-3" />
                       {copiedToken ? 'Copied!' : 'Copy Bearer'}
@@ -1305,7 +1305,7 @@ export function App() {
                   </div>
                   <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                     Connect Claude Desktop, Cursor, or MCP Inspector to{' '}
-                    <code className="text-orange-600 dark:text-orange-200">{window.location.origin}/mcp</code> with this
+                    <code className="text-blue-600 dark:text-blue-200">{window.location.origin}/mcp</code> with this
                     Bearer token.
                   </p>
                 </div>
@@ -1413,7 +1413,7 @@ export function App() {
                 type="button"
                 disabled={placing || (preview.requires_high_value_ack && !highValueAck)}
                 onClick={handleConfirmOrder}
-                className="flex-1 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 py-2.5 text-xs font-semibold text-white hover:brightness-105 disabled:opacity-40"
+                className="flex-1 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 py-2.5 text-xs font-semibold text-white hover:brightness-105 disabled:opacity-40"
               >
                 {placing ? 'Placing...' : `Place Order · ₹${preview.total}`}
               </button>
@@ -1513,7 +1513,7 @@ export function App() {
                           setShowMobileDrawer(false);
                           void handleOpenPreview();
                         }}
-                        className="w-full rounded-xl bg-orange-500 py-2.5 text-xs font-semibold text-white"
+                        className="w-full rounded-xl bg-blue-500 py-2.5 text-xs font-semibold text-white"
                       >
                         Preview &amp; Confirm · ₹{cart.total}
                       </button>

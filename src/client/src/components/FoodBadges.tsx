@@ -52,7 +52,7 @@ export const SpicePips: React.FC<{ level: number }> = ({ level }) => {
             i <= clamped
               ? clamped >= 4
                 ? 'text-rose-500 fill-rose-500'
-                : 'text-orange-500 fill-orange-500'
+                : 'text-blue-500 fill-blue-500'
               : 'text-zinc-300 dark:text-zinc-700'
           }`}
         />
@@ -65,7 +65,7 @@ export const SpicePips: React.FC<{ level: number }> = ({ level }) => {
  * Splitwise-style deterministic colored avatar initials for Group Orders.
  */
 const AVATAR_COLORS = [
-  'bg-orange-500 text-white',
+  'bg-blue-500 text-white',
   'bg-emerald-600 text-white',
   'bg-sky-600 text-white',
   'bg-violet-600 text-white',

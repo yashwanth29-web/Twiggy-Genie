@@ -48,7 +48,7 @@ export const ToolTracePanel: React.FC<Props> = ({ traces }) => {
           {expanded ? <ChevronDown className="w-3.5 h-3.5 shrink-0" /> : <ChevronRight className="w-3.5 h-3.5 shrink-0" />}
           {runningTrace ? (
             <>
-              <Loader2 className="w-3.5 h-3.5 text-orange-500 animate-spin shrink-0" />
+              <Loader2 className="w-3.5 h-3.5 text-blue-500 animate-spin shrink-0" />
               <span className="font-medium text-zinc-800 dark:text-zinc-200 truncate">
                 {LIVE_TOOL_LABELS[runningTrace.tool] ?? `Running ${runningTrace.tool}…`}
               </span>

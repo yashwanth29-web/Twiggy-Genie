@@ -2,7 +2,7 @@ import confetti from 'canvas-confetti';
 
 export function fireOrderConfetti(): void {
   try {
-    const colors = ['#f97316', '#fbbf24', '#10b981', '#fb7185', '#ffffff'];
+    const colors = ['#2563eb', '#38bdf8', '#10b981', '#fb7185', '#ffffff'];
     confetti({
       particleCount: 65,
       spread: 68,
