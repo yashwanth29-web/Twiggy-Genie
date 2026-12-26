@@ -162,9 +162,20 @@ export function initSchema(db: Database.Database): void {
       created_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS chat_sessions (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_chat_sessions_user ON chat_sessions(user_id);
+
     CREATE TABLE IF NOT EXISTS chat_messages (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      session_id TEXT,
       role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
       content TEXT NOT NULL,
       traces_json TEXT,
@@ -194,4 +205,11 @@ export function initSchema(db: Database.Database): void {
 
     CREATE INDEX IF NOT EXISTS idx_group_items_code ON group_order_items(group_code);
   `);
+
+  // Safe migration for existing SQLite DBs created before chat_sessions existed
+  const cols = db.prepare(`PRAGMA table_info(chat_messages)`).all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === 'session_id')) {
+    db.exec(`ALTER TABLE chat_messages ADD COLUMN session_id TEXT`);
+  }
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_chat_session ON chat_messages(session_id)`);
 }

@@ -47,6 +47,14 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
   return data as T;
 }
 
+export interface ChatSessionDTO {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  message_count: number;
+}
+
 export interface ChatMessageDTO {
   id: string | number;
   role: 'user' | 'assistant';
@@ -274,7 +282,23 @@ export const api = {
       skipped: Array<{ dish_name: string; reason: string }>;
     }>(`/api/group-orders/${encodeURIComponent(code)}/import`, { method: 'POST' }),
 
-  getChatHistory: () => apiFetch<{ messages: ChatMessageDTO[] }>('/api/chat/history'),
+  getChatSessions: () => apiFetch<{ sessions: ChatSessionDTO[] }>('/api/chat/sessions'),
+
+  createChatSession: (title?: string) =>
+    apiFetch<{ session: ChatSessionDTO }>('/api/chat/sessions', {
+      method: 'POST',
+      body: JSON.stringify(title ? { title } : {}),
+    }),
+
+  deleteChatSession: (sessionId: string) =>
+    apiFetch<{ ok: boolean }>(`/api/chat/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'DELETE',
+    }),
+
+  getChatHistory: (sessionId?: string) =>
+    apiFetch<{ messages: ChatMessageDTO[] }>(
+      sessionId ? `/api/chat/history?session_id=${encodeURIComponent(sessionId)}` : '/api/chat/history'
+    ),
 
   clearChatHistory: () => apiFetch<{ ok: boolean }>('/api/chat/history', { method: 'DELETE' }),
 };
@@ -282,7 +306,8 @@ export const api = {
 export async function streamChat(
   message: string,
   onEvent: (event: string, data: unknown) => void,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  sessionId?: string | null
 ): Promise<void> {
   const token = getStoredToken();
   const res = await fetch('/api/chat', {
@@ -291,7 +316,7 @@ export async function streamChat(
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message, ...(sessionId ? { session_id: sessionId } : {}) }),
     signal,
   });
 

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import type Database from 'better-sqlite3';
 import express, { type Request, type Response } from 'express';
 import { z } from 'zod';
@@ -379,11 +380,87 @@ export function createApiRouter(db: Database.Database, getMcpUrl: () => string) 
     req.on('close', detach);
   });
 
-  // ── M4 & G1: Genie Chat History & Streaming SSE Agent ─────────────────────
+  // ── M4 & G1: Multi-Session Genie Chat History & Streaming SSE Agent ──────
+  router.get('/chat/sessions', auth, (req: Request, res: Response) => {
+    // Auto-adopt any legacy pre-session messages into a single session for seamless upgrade
+    const orphanCount = (
+      db
+        .prepare('SELECT COUNT(*) AS c FROM chat_messages WHERE user_id = ? AND session_id IS NULL')
+        .get(req.user!.id) as { c: number }
+    ).c;
+    if (orphanCount > 0) {
+      const firstOrphan = db
+        .prepare('SELECT content, created_at FROM chat_messages WHERE user_id = ? AND session_id IS NULL ORDER BY id ASC LIMIT 1')
+        .get(req.user!.id) as { content: string; created_at: string } | undefined;
+      const legacyId = `CHS-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+      const title = (firstOrphan?.content || 'Previous chat').slice(0, 48);
+      const now = new Date().toISOString();
+      db.prepare(
+        'INSERT INTO chat_sessions (id, user_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'
+      ).run(legacyId, req.user!.id, title, firstOrphan?.created_at ?? now, now);
+      db.prepare('UPDATE chat_messages SET session_id = ? WHERE user_id = ? AND session_id IS NULL').run(
+        legacyId,
+        req.user!.id
+      );
+    }
+
+    const sessions = db
+      .prepare(`
+        SELECT s.id, s.title, s.created_at, s.updated_at,
+               COUNT(m.id) AS message_count
+        FROM chat_sessions s
+        LEFT JOIN chat_messages m ON m.session_id = s.id AND m.user_id = s.user_id
+        WHERE s.user_id = ?
+        GROUP BY s.id
+        ORDER BY s.updated_at DESC
+        LIMIT 50
+      `)
+      .all(req.user!.id);
+
+    res.json({ sessions });
+  });
+
+  router.post('/chat/sessions', auth, (req: Request, res: Response) => {
+    const id = `CHS-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    const now = new Date().toISOString();
+    const title =
+      typeof req.body?.title === 'string' && req.body.title.trim()
+        ? req.body.title.trim().slice(0, 60)
+        : 'New chat';
+    db.prepare(
+      'INSERT INTO chat_sessions (id, user_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'
+    ).run(id, req.user!.id, title, now, now);
+    res.status(201).json({
+      session: { id, title, created_at: now, updated_at: now, message_count: 0 },
+    });
+  });
+
+  router.delete('/chat/sessions/:id', auth, (req: Request, res: Response) => {
+    const sessionId = String(req.params.id);
+    db.prepare('DELETE FROM chat_messages WHERE user_id = ? AND session_id = ?').run(req.user!.id, sessionId);
+    const info = db.prepare('DELETE FROM chat_sessions WHERE user_id = ? AND id = ?').run(req.user!.id, sessionId);
+    if (info.changes === 0) {
+      res.status(404).json({ error: 'Chat session not found.' });
+      return;
+    }
+    res.json({ ok: true });
+  });
+
   router.get('/chat/history', auth, (req: Request, res: Response) => {
-    const rows = db
-      .prepare('SELECT id, role, content, traces_json, created_at FROM chat_messages WHERE user_id = ? ORDER BY id ASC LIMIT 100')
-      .all(req.user!.id) as Array<{
+    const sessionId = typeof req.query.session_id === 'string' ? req.query.session_id.trim() : '';
+    const rows = (
+      sessionId
+        ? db
+            .prepare(
+              'SELECT id, role, content, traces_json, created_at FROM chat_messages WHERE user_id = ? AND session_id = ? ORDER BY id ASC LIMIT 120'
+            )
+            .all(req.user!.id, sessionId)
+        : db
+            .prepare(
+              'SELECT id, role, content, traces_json, created_at FROM chat_messages WHERE user_id = ? ORDER BY id ASC LIMIT 120'
+            )
+            .all(req.user!.id)
+    ) as Array<{
       id: number;
       role: 'user' | 'assistant';
       content: string;
@@ -404,16 +481,47 @@ export function createApiRouter(db: Database.Database, getMcpUrl: () => string) 
 
   router.delete('/chat/history', auth, (req: Request, res: Response) => {
     db.prepare('DELETE FROM chat_messages WHERE user_id = ?').run(req.user!.id);
+    db.prepare('DELETE FROM chat_sessions WHERE user_id = ?').run(req.user!.id);
     res.json({ ok: true });
   });
 
   router.post('/chat', auth, async (req: Request, res: Response) => {
-    let body: { message: string };
+    let body: { message: string; session_id?: string };
     try {
-      body = z.object({ message: z.string().min(1).max(2000) }).parse(req.body ?? {});
+      body = z
+        .object({
+          message: z.string().min(1).max(2000),
+          session_id: z.string().optional(),
+        })
+        .parse(req.body ?? {});
     } catch (err) {
       handleRouteError(res, err);
       return;
+    }
+
+    // Resolve or auto-create session
+    let sessionId = body.session_id?.trim() || '';
+    const exists = sessionId
+      ? db
+          .prepare('SELECT id, title FROM chat_sessions WHERE id = ? AND user_id = ?')
+          .get(sessionId, req.user!.id) as { id: string; title: string } | undefined
+      : undefined;
+
+    if (!exists) {
+      sessionId = `CHS-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+      const now = new Date().toISOString();
+      const title = body.message.replace(/\s+/g, ' ').trim().slice(0, 48) || 'New chat';
+      db.prepare(
+        'INSERT INTO chat_sessions (id, user_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'
+      ).run(sessionId, req.user!.id, title, now, now);
+    } else if (exists.title === 'New chat') {
+      const title = body.message.replace(/\s+/g, ' ').trim().slice(0, 48) || 'Chat';
+      db.prepare('UPDATE chat_sessions SET title = ?, updated_at = ? WHERE id = ? AND user_id = ?').run(
+        title,
+        new Date().toISOString(),
+        sessionId,
+        req.user!.id
+      );
     }
 
     res.setHeader('Content-Type', 'text/event-stream');
@@ -428,10 +536,14 @@ export function createApiRouter(db: Database.Database, getMcpUrl: () => string) 
       res.write(`data: ${JSON.stringify(data)}\n\n`);
     };
 
+    writeEvent('session', { session_id: sessionId });
+
     try {
       const priorRows = db
-        .prepare('SELECT role, content FROM chat_messages WHERE user_id = ? ORDER BY id ASC LIMIT 24')
-        .all(req.user!.id) as GenieChatMessage[];
+        .prepare(
+          'SELECT role, content FROM chat_messages WHERE user_id = ? AND session_id = ? ORDER BY id ASC LIMIT 24'
+        )
+        .all(req.user!.id, sessionId) as GenieChatMessage[];
 
       await runGenieTurn({
         db,
@@ -441,6 +553,7 @@ export function createApiRouter(db: Database.Database, getMcpUrl: () => string) 
         history: priorRows,
         message: body.message,
         persistMessages: true,
+        sessionId,
         onEvent: writeEvent,
       });
     } catch (err) {

@@ -217,9 +217,10 @@ export async function runGenieTurn(params: {
   onEvent?: GenieStreamCallback;
   maxSteps?: number;
   persistMessages?: boolean;
+  sessionId?: string | null;
 }): Promise<GenieRunResult> {
   const startedAt = Date.now();
-  const { db, user, bearerToken, mcpUrl, history, message, onEvent, maxSteps = 8 } = params;
+  const { db, user, bearerToken, mcpUrl, history, message, onEvent, maxSteps = 8, sessionId = null } = params;
 
   if (!config.geminiApiKey) {
     throw new Error('GEMINI_API_KEY is not configured. Add it to your .env file to enable Genie.');
@@ -227,9 +228,13 @@ export async function runGenieTurn(params: {
 
   // Persist user message immediately if requested
   if (params.persistMessages) {
+    const now = new Date().toISOString();
     db.prepare(
-      'INSERT INTO chat_messages (user_id, role, content, traces_json, created_at) VALUES (?, ?, ?, NULL, ?)'
-    ).run(user.id, 'user', message, new Date().toISOString());
+      'INSERT INTO chat_messages (user_id, session_id, role, content, traces_json, created_at) VALUES (?, ?, ?, ?, NULL, ?)'
+    ).run(user.id, sessionId, 'user', message, now);
+    if (sessionId) {
+      db.prepare('UPDATE chat_sessions SET updated_at = ? WHERE id = ? AND user_id = ?').run(now, sessionId, user.id);
+    }
   }
 
   // Connect to our OWN real Streamable HTTP /mcp endpoint using the user's Bearer token!
@@ -501,9 +506,13 @@ export async function runGenieTurn(params: {
 
   const trimmedReply = fullReply.trim();
   if (params.persistMessages) {
+    const now = new Date().toISOString();
     db.prepare(
-      'INSERT INTO chat_messages (user_id, role, content, traces_json, created_at) VALUES (?, ?, ?, ?, ?)'
-    ).run(user.id, 'assistant', trimmedReply, JSON.stringify(traces), new Date().toISOString());
+      'INSERT INTO chat_messages (user_id, session_id, role, content, traces_json, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ).run(user.id, sessionId, 'assistant', trimmedReply, JSON.stringify(traces), now);
+    if (sessionId) {
+      db.prepare('UPDATE chat_sessions SET updated_at = ? WHERE id = ? AND user_id = ?').run(now, sessionId, user.id);
+    }
   }
 
   const result: GenieRunResult = {

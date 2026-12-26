@@ -47,6 +47,7 @@ import {
   setStoredToken,
   streamChat,
   type ChatMessageDTO,
+  type ChatSessionDTO,
   type SecurityEventDTO,
 } from './api';
 import { AttackLabPanel } from './components/AttackLabPanel';
@@ -195,6 +196,9 @@ export function App() {
   const [cartOpen, setCartOpen] = useState(false);
 
   const [messages, setMessages] = useState<ChatMessageDTO[]>([]);
+  const [sessions, setSessions] = useState<ChatSessionDTO[]>([]);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
 
@@ -278,15 +282,23 @@ export function App() {
       api.getProfile(),
       api.getCart(),
       api.getOrders(),
-      api.getChatHistory(),
+      api.getChatSessions(),
       api.getSecurityEvents(),
     ])
-      .then(([prof, cartData, orderData, hist, sec]) => {
+      .then(([prof, cartData, orderData, sessData, sec]) => {
         setUser(prof.user);
         setCart(cartData);
         setOrders(orderData.orders);
-        setMessages(hist.messages);
+        setSessions(sessData.sessions);
         setSecEvents(sec.events);
+        const latest = sessData.sessions[0];
+        if (latest) {
+          setActiveSessionId(latest.id);
+          api.getChatHistory(latest.id).then((h) => setMessages(h.messages)).catch(() => undefined);
+        } else {
+          setActiveSessionId(null);
+          setMessages([]);
+        }
         api.getSuggestions().then(setSuggestions).catch(() => undefined);
         api.getPreferences().then(setPrefs).catch(() => undefined);
       })
@@ -367,6 +379,7 @@ export function App() {
       } else if (e.key === 'Escape') {
         if (preview) setPreview(null);
         else if (showProfile) setShowProfile(false);
+        else if (historyOpen) setHistoryOpen(false);
         else if (cartOpen) setCartOpen(false);
         else if (activeGroupCode) {
           setActiveGroupCode(null);
@@ -378,7 +391,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [token, user, preview, showProfile, cartOpen, activeGroupCode]);
+  }, [token, user, preview, showProfile, historyOpen, cartOpen, activeGroupCode]);
 
   const handleAuthenticated = (newToken: string, newUser: UserProfile) => {
     setStoredToken(newToken);
@@ -433,40 +446,49 @@ export function App() {
 
     let accumulated = '';
     try {
-      await streamChat(text, (event, data) => {
-        if (event === 'token') {
-          const chunk = (data as { text?: string }).text ?? '';
-          accumulated += chunk;
-          setMessages((prev) =>
-            prev.map((m) => (m.id === asstId ? { ...m, content: m.content + chunk } : m))
-          );
-        } else if (event === 'tool_start') {
-          const trace = data as ToolTraceEvent;
-          setMessages((prev) =>
-            prev.map((m) => (m.id === asstId ? { ...m, traces: [...m.traces, trace] } : m))
-          );
-        } else if (event === 'tool_result') {
-          const doneTrace = data as ToolTraceEvent;
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === asstId
-                ? { ...m, traces: m.traces.map((t) => (t.id === doneTrace.id ? doneTrace : t)) }
-                : m
-            )
-          );
-        } else if (event === 'cart_updated') {
-          setCart(data as CartDTO);
-        } else if (event === 'error') {
-          const msg = (data as { message?: string }).message ?? 'Something went wrong.';
-          setMessages((prev) =>
-            prev.map((m) => (m.id === asstId ? { ...m, content: `⚠️ ${msg}` } : m))
-          );
-        }
-      });
+      await streamChat(
+        text,
+        (event, data) => {
+          if (event === 'session') {
+            const sid = (data as { session_id?: string }).session_id;
+            if (sid) setActiveSessionId(sid);
+          } else if (event === 'token') {
+            const chunk = (data as { text?: string }).text ?? '';
+            accumulated += chunk;
+            setMessages((prev) =>
+              prev.map((m) => (m.id === asstId ? { ...m, content: m.content + chunk } : m))
+            );
+          } else if (event === 'tool_start') {
+            const trace = data as ToolTraceEvent;
+            setMessages((prev) =>
+              prev.map((m) => (m.id === asstId ? { ...m, traces: [...m.traces, trace] } : m))
+            );
+          } else if (event === 'tool_result') {
+            const doneTrace = data as ToolTraceEvent;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === asstId
+                  ? { ...m, traces: m.traces.map((t) => (t.id === doneTrace.id ? doneTrace : t)) }
+                  : m
+              )
+            );
+          } else if (event === 'cart_updated') {
+            setCart(data as CartDTO);
+          } else if (event === 'error') {
+            const msg = (data as { message?: string }).message ?? 'Something went wrong.';
+            setMessages((prev) =>
+              prev.map((m) => (m.id === asstId ? { ...m, content: `⚠️ ${msg}` } : m))
+            );
+          }
+        },
+        undefined,
+        activeSessionId
+      );
 
       if (accumulated) speakText(accumulated);
       api.getOrders().then((o) => setOrders(o.orders)).catch(() => undefined);
       api.getSecurityEvents().then((s) => setSecEvents(s.events)).catch(() => undefined);
+      api.getChatSessions().then((s) => setSessions(s.sessions)).catch(() => undefined);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Network error';
       setMessages((prev) =>
@@ -653,10 +675,50 @@ export function App() {
     }
   };
 
-  const handleClearChat = async () => {
-    await api.clearChatHistory().catch(() => undefined);
+  const handleNewChat = () => {
+    if (listening) finalizeVoice(false);
+    setActiveSessionId(null);
     setMessages([]);
+    setHistoryOpen(false);
     setView('chat');
+  };
+
+  const handleSelectSession = async (sessionId: string) => {
+    if (listening) finalizeVoice(false);
+    setActiveSessionId(sessionId);
+    setHistoryOpen(false);
+    setView('chat');
+    try {
+      const h = await api.getChatHistory(sessionId);
+      setMessages(h.messages);
+    } catch {
+      showToast('Could not load chat history.', 'warn');
+    }
+  };
+
+  const handleDeleteSession = async (sessionId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      await api.deleteChatSession(sessionId);
+      setSessions((prev) => prev.filter((s) => s.id !== sessionId));
+      if (activeSessionId === sessionId) {
+        setActiveSessionId(null);
+        setMessages([]);
+      }
+      showToast('Chat deleted.');
+    } catch {
+      showToast('Could not delete chat.', 'warn');
+    }
+  };
+
+  const handleClearAllChats = async () => {
+    await api.clearChatHistory().catch(() => undefined);
+    setSessions([]);
+    setActiveSessionId(null);
+    setMessages([]);
+    setHistoryOpen(false);
+    setView('chat');
+    showToast('All chat history cleared.');
   };
 
   const copyToken = async () => {
@@ -896,14 +958,29 @@ export function App() {
                 </button>
 
                 {view === 'chat' && (
-                  <button
-                    type="button"
-                    onClick={handleClearChat}
-                    className="p-1.5 rounded-xl text-zinc-500 hover:text-zinc-900 hover:bg-blue-50 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/8 transition"
-                    title="New chat"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        api.getChatSessions().then((s) => setSessions(s.sessions)).catch(() => undefined);
+                        setHistoryOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full border border-blue-200/80 bg-white/80 hover:bg-blue-50 dark:border-white/10 dark:bg-white/[0.05] dark:hover:bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 transition"
+                      title="View & manage previous chats"
+                    >
+                      <History className="w-3.5 h-3.5 text-blue-600 dark:text-sky-400" />
+                      <span className="hidden sm:inline">History</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNewChat}
+                      className="inline-flex items-center gap-1 rounded-full border border-blue-200/80 bg-blue-50 hover:bg-blue-100 dark:border-blue-400/25 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 px-2.5 py-1 text-[11px] font-semibold text-blue-700 dark:text-sky-300 transition"
+                      title="Start a new chat"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">New</span>
+                    </button>
+                  </>
                 )}
 
                 <motion.button
@@ -1646,6 +1723,119 @@ export function App() {
             </nav>
           </main>
         </div>
+
+        {/* Slide-Over Chat History Drawer (Left) */}
+        <AnimatePresence>
+          {historyOpen && (
+            <>
+              <motion.div
+                key="history-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setHistoryOpen(false)}
+                className="fixed inset-0 z-40 bg-blue-950/25 dark:bg-black/60 backdrop-blur-[2px]"
+              />
+              <motion.aside
+                key="history-sheet"
+                initial={{ x: '-100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '-100%' }}
+                transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                className="fixed top-3 left-3 md:left-[84px] bottom-3 z-50 w-[calc(100vw-24px)] max-w-[320px] rounded-3xl glass-panel flex flex-col overflow-hidden shadow-2xl"
+              >
+                <div className="shrink-0 px-4 py-3.5 border-b border-blue-100/80 dark:border-white/10 flex items-center justify-between">
+                  <div className="flex items-center gap-2 font-display text-sm font-bold text-zinc-900 dark:text-white">
+                    <History className="w-4 h-4 text-blue-600 dark:text-sky-400" />
+                    Chat History ({sessions.length})
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setHistoryOpen(false)}
+                    className="p-1 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-white"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="shrink-0 p-3">
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.97 }}
+                    onClick={handleNewChat}
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-600/20 hover:brightness-105 transition"
+                  >
+                    <Plus className="w-4 h-4" />
+                    New Chat
+                  </motion.button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto px-3 pb-3 space-y-1.5">
+                  {sessions.length === 0 ? (
+                    <div className="text-center text-xs text-zinc-500 py-14">
+                      No previous chats yet.
+                    </div>
+                  ) : (
+                    <AnimatePresence>
+                      {sessions.map((s) => {
+                        const isActive = s.id === activeSessionId;
+                        return (
+                          <motion.div
+                            key={s.id}
+                            layout
+                            initial={{ opacity: 0, x: -8 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -16 }}
+                            onClick={() => handleSelectSession(s.id)}
+                            className={`group rounded-2xl border px-3 py-2.5 cursor-pointer flex items-center justify-between gap-2 transition ${
+                              isActive
+                                ? 'border-blue-400/60 bg-blue-50/90 dark:border-sky-400/40 dark:bg-blue-500/15'
+                                : 'border-transparent hover:border-blue-200 hover:bg-white/80 dark:hover:border-white/10 dark:hover:bg-white/[0.05]'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-zinc-900 dark:text-white truncate">
+                                {s.title}
+                              </div>
+                              <div className="text-[10px] text-zinc-500 mt-0.5 tabular-nums">
+                                {s.message_count} msgs ·{' '}
+                                {new Date(s.updated_at).toLocaleDateString(undefined, {
+                                  month: 'short',
+                                  day: 'numeric',
+                                })}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => handleDeleteSession(s.id, e)}
+                              title="Delete this chat"
+                              className="shrink-0 p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 transition"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </motion.div>
+                        );
+                      })}
+                    </AnimatePresence>
+                  )}
+                </div>
+
+                {sessions.length > 0 && (
+                  <div className="shrink-0 p-3 border-t border-blue-100/80 dark:border-white/10">
+                    <button
+                      type="button"
+                      onClick={handleClearAllChats}
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 py-2 text-[11px] font-semibold transition"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Clear All Chat History
+                    </button>
+                  </div>
+                )}
+              </motion.aside>
+            </>
+          )}
+        </AnimatePresence>
 
         {/* Spring Slide-Over Cart Sheet (Right) */}
         <AnimatePresence>
