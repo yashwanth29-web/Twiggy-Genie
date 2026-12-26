@@ -145,11 +145,19 @@ function renderMessageText(text: string) {
   );
 }
 
+interface SpeechRecognitionEventLike {
+  resultIndex?: number;
+  results: ArrayLike<{
+    isFinal?: boolean;
+    0: { transcript: string };
+  }>;
+}
+
 interface SpeechRecognitionLike {
   lang: string;
   interimResults: boolean;
   continuous: boolean;
-  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onresult: ((ev: SpeechRecognitionEventLike) => void) | null;
   onerror: (() => void) | null;
   onend: (() => void) | null;
   start: () => void;
@@ -241,6 +249,10 @@ export function App() {
   const [voiceLang, setVoiceLang] = useState<'en-IN' | 'hi-IN'>('en-IN');
   const [speakReplies, setSpeakReplies] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const voiceTranscriptRef = useRef('');
+  const voiceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const voiceSentRef = useRef(false);
+  const streamingRef = useRef(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   const showToast = (text: string, kind: 'info' | 'warn' = 'info') => {
@@ -396,7 +408,8 @@ export function App() {
 
   const handleSend = async (rawText?: string) => {
     const text = (rawText ?? input).trim();
-    if (!text || streaming) return;
+    if (!text || streaming || streamingRef.current) return;
+    streamingRef.current = true;
     setView('chat');
     setInput('');
     setStreaming(true);
@@ -460,7 +473,34 @@ export function App() {
         prev.map((m) => (m.id === asstId ? { ...m, content: `⚠️ ${msg}` } : m))
       );
     } finally {
+      streamingRef.current = false;
       setStreaming(false);
+    }
+  };
+
+  const finalizeVoice = (shouldSend: boolean) => {
+    if (voiceTimerRef.current) {
+      clearTimeout(voiceTimerRef.current);
+      voiceTimerRef.current = null;
+    }
+    const rec = recognitionRef.current;
+    recognitionRef.current = null;
+    if (rec) {
+      rec.onresult = null;
+      rec.onend = null;
+      rec.onerror = null;
+      try {
+        rec.stop();
+      } catch {
+        // ignore if already stopped
+      }
+    }
+    setListening(false);
+    const spoken = voiceTranscriptRef.current.trim();
+    voiceTranscriptRef.current = '';
+    if (shouldSend && spoken && !voiceSentRef.current) {
+      voiceSentRef.current = true;
+      void handleSend(spoken);
     }
   };
 
@@ -474,27 +514,47 @@ export function App() {
       showToast('Voice input requires Chrome / Edge Web Speech API.', 'warn');
       return;
     }
-    if (listening && recognitionRef.current) {
-      recognitionRef.current.stop();
-      setListening(false);
+    if (listening) {
+      // Clicking stop manually sends whatever full sentence was captured once
+      finalizeVoice(true);
       return;
     }
+
+    voiceTranscriptRef.current = '';
+    voiceSentRef.current = false;
     const rec = new SpeechRec();
     rec.lang = voiceLang;
-    rec.interimResults = false;
-    rec.continuous = false;
+    rec.interimResults = true;
+    rec.continuous = true;
+
     rec.onresult = (ev) => {
-      const transcript = ev.results?.[0]?.[0]?.transcript;
-      if (transcript) {
-        setInput(transcript);
-        void handleSend(transcript);
+      let full = '';
+      for (let i = 0; i < ev.results.length; i++) {
+        const piece = ev.results[i]?.[0]?.transcript ?? '';
+        if (piece) full += (full ? ' ' : '') + piece.trim();
       }
+      const cleaned = full.replace(/\s+/g, ' ').trim();
+      if (!cleaned) return;
+      voiceTranscriptRef.current = cleaned;
+      setInput(cleaned);
+
+      // Reset silence debounce: only send ONCE after 1.8s of quiet
+      if (voiceTimerRef.current) clearTimeout(voiceTimerRef.current);
+      voiceTimerRef.current = setTimeout(() => {
+        finalizeVoice(true);
+      }, 1800);
     };
-    rec.onerror = () => setListening(false);
-    rec.onend = () => setListening(false);
+
+    rec.onerror = () => finalizeVoice(false);
+    rec.onend = () => finalizeVoice(true);
+
     recognitionRef.current = rec;
     setListening(true);
-    rec.start();
+    try {
+      rec.start();
+    } catch {
+      finalizeVoice(false);
+    }
   };
 
   const openMenu = async (restId: string) => {
@@ -1171,6 +1231,7 @@ export function App() {
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
+                          if (listening) finalizeVoice(false);
                           void handleSend();
                         }}
                         className="max-w-3xl mx-auto flex items-center gap-2 rounded-full border border-blue-200/90 bg-white/95 dark:border-blue-400/25 dark:bg-[#0d1527]/95 backdrop-blur-xl px-2.5 py-2 shadow-[0_12px_36px_-12px_rgba(37,99,235,0.25)] focus-within:ring-2 focus-within:ring-blue-500/35 focus-within:border-blue-400 transition-all"
