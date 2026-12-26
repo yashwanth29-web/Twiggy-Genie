@@ -31,13 +31,17 @@ export const GenieAvatar: React.FC<GenieAvatarProps> = ({
   const [ripples, setRipples] = useState<number[]>([]);
   const [blinking, setBlinking] = useState(false);
 
-  // Natural periodic eye blinking
+  // Natural periodic eye blinking (with clean timeout teardown on unmount)
   useEffect(() => {
+    let blinkTimeout: ReturnType<typeof setTimeout> | null = null;
     const interval = setInterval(() => {
       setBlinking(true);
-      setTimeout(() => setBlinking(false), 150);
+      blinkTimeout = setTimeout(() => setBlinking(false), 150);
     }, 3400);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (blinkTimeout) clearTimeout(blinkTimeout);
+    };
   }, []);
 
   const handleClick = () => {

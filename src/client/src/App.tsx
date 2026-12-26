@@ -410,13 +410,27 @@ export function App() {
   };
 
   const handleLogout = () => {
+    finalizeVoice(false);
+    stopAudioMeter();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
     setStoredToken(null);
     setToken(null);
     setUser(null);
     setMessages([]);
+    setSessions([]);
+    setActiveSessionId(null);
     setCart(null);
     setOrders([]);
+    setSecEvents([]);
+    setSuggestions(null);
+    setPrefs(null);
+    setSelectedRest(null);
     setCartOpen(false);
+    setHistoryOpen(false);
+    setPaletteOpen(false);
+    setPreview(null);
     setView('chat');
   };
 
@@ -475,6 +489,24 @@ export function App() {
       // Graceful fallback when mic analyser unavailable
     }
   };
+
+  // Cleanup mic stream, AudioContext, debounce timer, and TTS on unmount
+  useEffect(() => {
+    return () => {
+      if (voiceTimerRef.current) clearTimeout(voiceTimerRef.current);
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // ignore
+        }
+      }
+      stopAudioMeter();
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   const handleSend = async (rawText?: string) => {
     const text = (rawText ?? input).trim();
