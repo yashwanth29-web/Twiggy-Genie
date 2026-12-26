@@ -897,7 +897,21 @@ export function App() {
                             transition={{ type: 'spring', stiffness: 280, damping: 22 }}
                             className="mb-5"
                           >
-                            <GenieOrb size="lg" />
+                            <GenieOrb
+                              size="lg"
+                              listening={listening}
+                              onClick={() => {
+                                const win = window as unknown as {
+                                  SpeechRecognition?: unknown;
+                                  webkitSpeechRecognition?: unknown;
+                                };
+                                if (win.SpeechRecognition || win.webkitSpeechRecognition) {
+                                  toggleVoice();
+                                } else {
+                                  void handleSend('Surprise me with a safe, tasty meal under my budget!');
+                                }
+                              }}
+                            />
                           </motion.div>
 
                           <motion.div
