@@ -52,9 +52,12 @@ import {
 } from './api';
 import { AttackLabPanel } from './components/AttackLabPanel';
 import { AuthScreen, ProfileModal } from './components/AuthModal';
+import { CommandPalette } from './components/CommandPalette';
 import { FssaiMark, SkeletonGrid, SpicePips } from './components/FoodBadges';
-import { GenieOrb, VoiceWaveform } from './components/GenieOrb';
+import { GenieAvatar, type GenieMood, VoiceWaveform } from './components/GenieAvatar';
 import { GroupOrderModal } from './components/GroupOrderModal';
+import { InjectionXrayPanel } from './components/InjectionXrayPanel';
+import { InlineCartDiffCard, extractCartDiffsFromTraces } from './components/InlineCartDiffCard';
 import { InlineDishCarousel, extractDishesFromTraces } from './components/InlineDishCarousel';
 import { InlineOrderPreviewCard } from './components/InlineOrderPreviewCard';
 import { OrderTrackerCard } from './components/OrderTrackerCard';
@@ -218,6 +221,12 @@ export function App() {
   const [addingDishId, setAddingDishId] = useState<string | null>(null);
 
   const [showProfile, setShowProfile] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [genieSpeaking, setGenieSpeaking] = useState(false);
+  const [audioLevel, setAudioLevel] = useState(0);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const audioStreamRef = useRef<MediaStream | null>(null);
+  const audioRafRef = useRef<number | null>(null);
   const [activeGroupCode, setActiveGroupCode] = useState<string | null>(() => {
     try {
       const code = new URLSearchParams(window.location.search).get('group');
@@ -369,15 +378,16 @@ export function App() {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, streaming]);
 
-  // Keyboard shortcuts: Ctrl+K -> Explore, Esc -> close drawers/modals
+  // Keyboard shortcuts: Ctrl+K -> Command Palette, Esc -> close overlays
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         if (!token || !user) return;
         e.preventDefault();
-        setView((v) => (v === 'explore' ? 'chat' : 'explore'));
+        setPaletteOpen((v) => !v);
       } else if (e.key === 'Escape') {
-        if (preview) setPreview(null);
+        if (paletteOpen) setPaletteOpen(false);
+        else if (preview) setPreview(null);
         else if (showProfile) setShowProfile(false);
         else if (historyOpen) setHistoryOpen(false);
         else if (cartOpen) setCartOpen(false);
@@ -391,7 +401,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [token, user, preview, showProfile, historyOpen, cartOpen, activeGroupCode]);
+  }, [token, user, paletteOpen, preview, showProfile, historyOpen, cartOpen, activeGroupCode]);
 
   const handleAuthenticated = (newToken: string, newUser: UserProfile) => {
     setStoredToken(newToken);
@@ -416,7 +426,54 @@ export function App() {
     const utter = new SpeechSynthesisUtterance(text.replace(/[*`#]/g, '').slice(0, 400));
     utter.lang = voiceLang;
     utter.rate = 1.05;
+    utter.onstart = () => setGenieSpeaking(true);
+    utter.onend = () => setGenieSpeaking(false);
+    utter.onerror = () => setGenieSpeaking(false);
     window.speechSynthesis.speak(utter);
+  };
+
+  // Real Web Audio API AnalyserNode driving live GenieAvatar audio reactivity!
+  const stopAudioMeter = () => {
+    if (audioRafRef.current) {
+      cancelAnimationFrame(audioRafRef.current);
+      audioRafRef.current = null;
+    }
+    if (audioStreamRef.current) {
+      audioStreamRef.current.getTracks().forEach((tr) => tr.stop());
+      audioStreamRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      void audioCtxRef.current.close().catch(() => undefined);
+      audioCtxRef.current = null;
+    }
+    setAudioLevel(0);
+  };
+
+  const startAudioMeter = async () => {
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const ctx = new AudioContext();
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      audioStreamRef.current = stream;
+      audioCtxRef.current = ctx;
+
+      const loop = () => {
+        analyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        const avg = sum / data.length / 110;
+        setAudioLevel(Math.min(1, avg));
+        audioRafRef.current = requestAnimationFrame(loop);
+      };
+      audioRafRef.current = requestAnimationFrame(loop);
+    } catch {
+      // Graceful fallback when mic analyser unavailable
+    }
   };
 
   const handleSend = async (rawText?: string) => {
@@ -517,6 +574,7 @@ export function App() {
         // ignore if already stopped
       }
     }
+    stopAudioMeter();
     setListening(false);
     const spoken = voiceTranscriptRef.current.trim();
     voiceTranscriptRef.current = '';
@@ -572,6 +630,7 @@ export function App() {
 
     recognitionRef.current = rec;
     setListening(true);
+    void startAudioMeter();
     try {
       rec.start();
     } catch {
@@ -731,7 +790,7 @@ export function App() {
   if (booting) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f4f8ff] dark:bg-[#060913]">
-        <GenieOrb size="sm" />
+        <GenieAvatar mood="thinking" size="sm" />
       </div>
     );
   }
@@ -750,6 +809,13 @@ export function App() {
 
   const activeOrder = orders.find((o) => o.status !== 'DELIVERED' && o.status !== 'CANCELLED');
   const blockedCount = secEvents.filter((e) => e.severity === 'block' || e.severity === 'warn').length;
+  const genieMood: GenieMood = listening
+    ? 'listening'
+    : streaming
+    ? 'thinking'
+    : genieSpeaking
+    ? 'speaking'
+    : 'idle';
 
   const navItems: Array<{ id: ActiveView; label: string; icon: React.FC<{ className?: string }>; badge?: number; pulse?: boolean }> = [
     { id: 'chat', label: 'Genie', icon: MessageSquareText },
@@ -922,6 +988,14 @@ export function App() {
                     <span className="hidden sm:inline-flex rounded-full bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-sky-300 px-2 py-0.5 text-[9.5px] font-bold tracking-wide">
                       MCP
                     </span>
+                    {view === 'chat' && messages.length > 0 && (
+                      <span className="hidden md:inline-flex items-center gap-1.5 ml-1 rounded-full border border-blue-200/70 bg-blue-50/70 dark:border-blue-400/25 dark:bg-blue-500/10 pl-0.5 pr-2.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:text-sky-300">
+                        <span className="scale-75 -my-2">
+                          <GenieAvatar size="sm" mood={genieMood} audioLevel={audioLevel} />
+                        </span>
+                        <span className="capitalize">{genieMood}</span>
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1034,9 +1108,10 @@ export function App() {
                             transition={{ type: 'spring', stiffness: 280, damping: 22 }}
                             className="mb-5"
                           >
-                            <GenieOrb
+                            <GenieAvatar
                               size="lg"
-                              listening={listening}
+                              mood={genieMood}
+                              audioLevel={audioLevel}
                               onClick={() => {
                                 const win = window as unknown as {
                                   SpeechRecognition?: unknown;
@@ -1206,6 +1281,10 @@ export function App() {
                               m.role === 'assistant' && !previewTrace
                                 ? extractDishesFromTraces(m.traces)
                                 : [];
+                            const cartDiffs =
+                              m.role === 'assistant'
+                                ? extractCartDiffsFromTraces(m.traces)
+                                : [];
 
                             const quickChips =
                               isLastAssistant && !streaming
@@ -1256,6 +1335,14 @@ export function App() {
                                         setCart(c);
                                         setCartOpen(true);
                                       }}
+                                      onToast={showToast}
+                                    />
+                                  )}
+
+                                  {cartDiffs.length > 0 && (
+                                    <InlineCartDiffCard
+                                      diffs={cartDiffs}
+                                      onCartUpdated={(c) => setCart(c)}
                                       onToast={showToast}
                                     />
                                   )}
@@ -1335,7 +1422,7 @@ export function App() {
                           {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                         </button>
 
-                        {listening && <VoiceWaveform />}
+                        {listening && <VoiceWaveform level={audioLevel} />}
 
                         <input
                           type="text"
@@ -1648,6 +1735,8 @@ export function App() {
                   >
                     <div className="max-w-5xl mx-auto space-y-5">
                       <AttackLabPanel expanded />
+
+                      <InjectionXrayPanel />
 
                       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                         <div className="rounded-2xl border border-blue-100 bg-white/90 dark:border-white/10 dark:bg-white/[0.04] p-4 space-y-2">
@@ -2161,6 +2250,30 @@ export function App() {
             }}
           />
         )}
+
+        <AnimatePresence>
+          {paletteOpen && (
+            <CommandPalette
+              key="command-palette"
+              theme={theme}
+              sessions={sessions}
+              onClose={() => setPaletteOpen(false)}
+              onNewChat={handleNewChat}
+              onSelectSession={(id) => void handleSelectSession(id)}
+              onNavigate={(v) => {
+                setView(v);
+                if (v === 'explore') setSelectedRest(null);
+              }}
+              onOpenRestaurant={(rid) => {
+                setView('explore');
+                void openMenu(rid);
+              }}
+              onOpenCart={() => setCartOpen(true)}
+              onToggleVoice={toggleVoice}
+              onToggleTheme={toggleTheme}
+            />
+          )}
+        </AnimatePresence>
 
         <AnimatePresence>
           {activeGroupCode && (

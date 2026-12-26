@@ -374,6 +374,19 @@ export function createApiRouter(db: Database.Database, getMcpUrl: () => string) 
     }
   });
 
+  // Read-only X-Ray inspection of neutralized prompt injections for the Shield UI dashboard (never exposed over /mcp)
+  router.get('/security/injections', auth, (_req: Request, res: Response) => {
+    const rows = db
+      .prepare(
+        `SELECT id, name, city, cuisine, raw_description, description, security_notice
+         FROM restaurants
+         WHERE injection_detected = 1
+         ORDER BY id ASC`
+      )
+      .all();
+    res.json({ injections: rows });
+  });
+
   // ── G3: Real-time SSE Stream (order tracking + cart + guardrails) ─────────
   router.get('/events', auth, (req: Request, res: Response) => {
     const detach = realtimeHub.attachSse(req.user!.id, res);

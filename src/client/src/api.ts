@@ -92,6 +92,16 @@ export interface RedTeamReportDTO {
   attacks: RedTeamAttackDTO[];
 }
 
+export interface InjectionRecordDTO {
+  id: string;
+  name: string;
+  city: string;
+  cuisine: string;
+  raw_description: string;
+  description: string;
+  security_notice: string;
+}
+
 export interface GroupOrderDTO {
   code: string;
   host_name: string;
@@ -211,6 +221,8 @@ export const api = {
   getSecurityEvents: () => apiFetch<{ events: SecurityEventDTO[] }>('/api/security/events'),
 
   runRedTeam: () => apiFetch<RedTeamReportDTO>('/api/security/redteam', { method: 'POST' }),
+
+  getInjections: () => apiFetch<{ injections: InjectionRecordDTO[] }>('/api/security/injections'),
 
   getRestaurants: (params: {
     query?: string;
