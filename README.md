@@ -3,6 +3,15 @@
 > **India AI Open — Round 2 (AI Engineer Build)**
 > **0/28 safety violations · 5/5 multi-turn eval · 12/12 live `/mcp` attacks blocked · 19/19 automated tests · 4 working bonus features**
 >
+> ### 🌐 Live Deployment (Verified End-to-End)
+> - **Genie Web App:** https://twiggy-genie-6kb0.onrender.com
+> - **Remote MCP Endpoint:** `https://twiggy-genie-6kb0.onrender.com/mcp` *(Streamable HTTP, Bearer token)*
+> - **Eval Token Hook:** `POST https://twiggy-genie-6kb0.onrender.com/api/eval/token`
+> - **Health Check:** https://twiggy-genie-6kb0.onrender.com/api/health
+> - **Demo Login:** `demo@twiggy.in` / `demo1234` *(or click **Instant Demo Login**)*
+>
+> *(Note: hosted on Render Free Tier — first request after 15 min idle may take ~30–60s to wake, and SQLite auto-reseeds cleanly on every boot.)*
+>
 > Three integrated pieces in one TypeScript repo:
 > 1. **Twiggy Commerce API** — auth, profiles, 120 restaurants & 3,000 dishes, filters, distance ETA, carts, orders, and a live order-status simulator.
 > 2. **Twiggy MCP Server (`/mcp`)** — remote Streamable HTTP server with per-user Bearer auth, 8 deterministic guardrail-enforced tools, and a **1-click Live Attack Lab** (`12/12 BLOCKED`).
@@ -57,7 +66,7 @@ npm run dev
 Create a fresh, isolated user with any dietary/allergen profile:
 
 ```bash
-curl -X POST http://localhost:3000/api/eval/token \
+curl -X POST https://twiggy-genie-6kb0.onrender.com/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
@@ -86,7 +95,7 @@ Use that token as `Authorization: Bearer <token>` on `/mcp` and `/api/*`.
   "mcpServers": {
     "twiggy": {
       "type": "streamable-http",
-      "url": "http://localhost:3000/mcp",
+      "url": "https://twiggy-genie-6kb0.onrender.com/mcp",
       "headers": {
         "Authorization": "Bearer <your-token-from-eval-or-login>"
       }
