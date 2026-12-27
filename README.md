@@ -219,3 +219,17 @@ Evaluates real multi-turn conversations end-to-end against `/mcp` + Gemini, asse
   2. **Voice ordering** (`en-IN` / `hi-IN` Web Speech API STT & optional TTS read-aloud).
   3. **Group Orders** — create from any restaurant menu, share `/?group=GRP-XXXXXX` link (friends join **without** signing up), live per-friend split totals, host imports straight into cart through host diet/allergen guardrails.
   4. **Time-of-Day & Live Weather Suggestions** — IST meal slot + Open-Meteo live weather (graceful fallback), returning safe diet/allergen-filtered picks.
+
+---
+
+## AI Usage Log
+
+Honest disclosure of how AI tools were used during this build:
+
+- **Coding assistant (Antigravity):** Used for project scaffolding, TypeScript boilerplate, Framer Motion / Tailwind UI iteration, generating adversarial test cases, and writing `Dockerfile` / `render.yaml` / GitHub Actions CI.
+- **Runtime LLM (`gemini-2.5-flash` via `@google/genai`):** Powers **Genie** conversational ordering (connecting over real Streamable HTTP `/mcp` with the user's Bearer token) and the eval harnesses (`npm run eval`, `npm run eval:multiturn`).
+- **Human verification, debugging & architecture decisions:**
+  - Deep-inspected the raw dataset first and caught `spice_level: 0–5` (README stated `1–5`), all 8 prompt injections (`R007`–`R118`), 9 closed restaurants, overnight hours (`18:00-02:00`), and `0` veg biryanis in Pune.
+  - Enforced **all** safety guardrails deterministically in backend code (`guardrails.ts` & atomic `BEGIN IMMEDIATE` transactions in `commerce.ts`) rather than trusting LLM prompts.
+  - Ran live single-turn (`25/28`, 0 safety violations) and multi-turn (`4/5 → 5/5`) evals, caught and fixed **`MT5`** (eager `confirm_high_value: true`), cumulative `usageMetadata` double-counting (`7.5×`), English→Hinglish language leak, Web Speech API partial-phrase spam, and Render `NODE_ENV=production` Docker deploy trap.
+  - Verified live production deployment via `scripts/smoke-check.mjs` (`6/6 PASS`) and live Red-Team Attack Lab (`12/12 BLOCKED`).

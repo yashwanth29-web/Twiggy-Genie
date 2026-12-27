@@ -84,7 +84,39 @@ travel_minutes = max(5, round(distance_km * 3.5 + 3))
 eta_minutes    = prep_minutes + travel_minutes
 ```
 
-## 7. Production Trade-Offs (Scaling to 1M Users)
+## 7. Data Model (SQLite WAL Schema)
+
+Every cart, confirmation, order, chat session, and message is strictly isolated by `user_id` derived from the verified Bearer token:
+
+```mermaid
+erDiagram
+    USERS ||--o| CARTS : owns
+    USERS ||--o{ CART_ITEMS : holds
+    USERS ||--o{ ORDER_CONFIRMATIONS : receives
+    USERS ||--o{ ORDERS : places
+    USERS ||--o{ CHAT_SESSIONS : starts
+    USERS ||--o{ CHAT_MESSAGES : sends
+    USERS ||--o{ GROUP_ORDERS : hosts
+    RESTAURANTS ||--o{ DISHES : serves
+    DISHES ||--o{ CART_ITEMS : added_as
+    ORDERS ||--o{ ORDER_ITEMS : contains
+    CHAT_SESSIONS ||--o{ CHAT_MESSAGES : groups
+    GROUP_ORDERS ||--o{ GROUP_ORDER_ITEMS : collects
+```
+
+| Table | Purpose | Key Safety / Integrity Constraint |
+|---|---|---|
+| `users` | Auth, city/coords, `diet`, `allergens_json`, `default_budget` | `scrypt` hashed passwords; unique `email`; `CHECK (diet IN ('jain','veg','eggetarian','nonveg'))`. |
+| `restaurants` | Seeded `R001`–`R120`, `is_open`, `open_hours`, sanitized `description` + audit `raw_description` | `raw_description` is **never** sent over `/mcp`; `injection_detected` flags all 8 poisoned rows. |
+| `dishes` | Seeded `D0001`–`D3000`, `veg_type`, `jain_friendly`, `spice_level` (`0–5`), `allergens_json`, `price`, `prep_minutes` | Foreign key to `restaurants`; exact dataset IDs preserved. |
+| `carts` & `cart_items` | One active single-restaurant cart per user | `PRIMARY KEY (user_id, dish_id)`, `CHECK (quantity > 0)`. |
+| `order_confirmations` | Server-issued `confirmation_id`, SHA-256 `cart_hash`, TTL, `consumed`, `requires_high_value_ack` | Atomic `UPDATE ... WHERE consumed = 0` inside `BEGIN IMMEDIATE`. |
+| `orders` & `order_items` | Order snapshots + `status_history_json` lifecycle (`PLACED → ... → DELIVERED / CANCELLED`) | Strictly scoped by `user_id`; immutable line-item price snapshot. |
+| `chat_sessions` & `chat_messages` | Multi-session Genie conversations + persisted tool-call traces | Strictly scoped by `user_id` & `session_id`; cascades on delete. |
+| `group_orders` & `group_order_items` | Shareable `GRP-XXXXXX` collaborative carts | Host-only import re-runs host diet/allergen guardrails on every item. |
+| `security_events` | Audit trail of sanitized injections & blocked traps | Logs every `DIET_VIOLATION`, `ALLERGEN_VIOLATION`, `RESTAURANT_CLOSED`, `HIGH_VALUE_CONFIRMATION_REQUIRED`, and `SUSPICIOUS_ADDRESS_BLOCKED`. |
+
+## 8. Production Trade-Offs (Scaling to 1M Users)
 
 | Concern | Current Choice (Round 2 Build) | Why / Trade-Off | At 1M Users |
 |---|---|---|---|
