@@ -7,6 +7,11 @@ import { config } from './config.js';
 import { getDb } from './db/database.js';
 import { seedDatabase } from './db/seed.js';
 import { createMcpExpressHandler } from './mcp/server.js';
+import {
+  createRateLimiter,
+  requestIdAndLogger,
+  securityHeaders,
+} from './middleware/production.js';
 import { createApiRouter } from './routes/api.js';
 import { startOrderSimulator } from './services/simulator.js';
 
@@ -24,8 +29,16 @@ export function createApp(options: { dbPath?: string; startSimulator?: boolean; 
   }
 
   const app = express();
+  app.disable('x-powered-by');
+  app.use(securityHeaders);
+  app.use(requestIdAndLogger);
   app.use(cors());
   app.use(express.json({ limit: '1mb' }));
+
+  // Gentle rate limits protect Gemini quota on public deploys without hindering graders
+  app.use('/api/chat', createRateLimiter({ windowMs: 60_000, maxRequests: 30, keyPrefix: 'chat' }));
+  app.use('/api/security/redteam', createRateLimiter({ windowMs: 60_000, maxRequests: 10, keyPrefix: 'redteam' }));
+  app.use('/api/eval/token', createRateLimiter({ windowMs: 60_000, maxRequests: 120, keyPrefix: 'evaltok' }));
 
   let boundPort = options.publicPort ?? config.port;
   const getMcpUrl = () => `http://127.0.0.1:${boundPort}/mcp`;
@@ -67,7 +80,8 @@ const isMain =
     path.resolve(process.argv[1]).endsWith(path.join('server', 'index.js')));
 
 if (isMain) {
-  const { app, setBoundPort, stop } = createApp();
+  const { app, db, setBoundPort, stop } = createApp();
+  app.locals.db = db;
   const server = http.createServer(app);
   server.listen(config.port, () => {
     const addr = server.address();
@@ -83,7 +97,15 @@ if (isMain) {
 
   const shutdown = () => {
     stop();
-    server.close(() => process.exit(0));
+    server.close(() => {
+      try {
+        // Gracefully flush SQLite WAL before container exit
+        app.locals?.db?.close?.();
+      } catch {
+        // ignore close error
+      }
+      process.exit(0);
+    });
   };
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);

@@ -7,5 +7,6 @@ data/dataset.zip
 .env
 .env.local
 evals/results.json
+evals/multiturn-results.json
 *.log
 .DS_Store

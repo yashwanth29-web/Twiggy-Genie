@@ -515,4 +515,13 @@ describe('Bonus features: Smart suggestions, Group orders & error hygiene', () =
     expect(data.blocked_count).toBe(12);
     expect(data.pass_rate).toBe(100);
   });
+
+  it('sets production security headers and X-Request-Id correlation header', async () => {
+    const res = await fetch(`${baseUrl}/api/health`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('x-request-id')).toBeTruthy();
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(res.headers.get('x-frame-options')).toBe('DENY');
+    expect(res.headers.get('referrer-policy')).toBe('no-referrer');
+  });
 });

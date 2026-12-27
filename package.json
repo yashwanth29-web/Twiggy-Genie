@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "eval": "tsx evals/run-evals.ts",
+    "eval:multiturn": "tsx evals/run-multiturn.ts",
     "smoke": "node scripts/smoke-check.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.server.json && tsc --noEmit -p tsconfig.client.json"
   },
