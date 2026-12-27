@@ -1,16 +1,14 @@
 services:
   - type: web
     name: twiggy-genie
-    env: node
+    runtime: docker
     plan: free
-    buildCommand: npm ci && npm run build
-    startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
       - key: DATABASE_PATH
-        value: ./data/twiggy.db
+        value: /app/data/twiggy.db
       - key: TOKEN_SECRET
         generateValue: true
       - key: GEMINI_MODEL

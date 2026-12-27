@@ -30,6 +30,8 @@ export function createApp(options: { dbPath?: string; startSimulator?: boolean; 
 
   const app = express();
   app.disable('x-powered-by');
+  // Trust Render / reverse-proxy headers so rate limiting & req.ip isolate clients properly
+  app.set('trust proxy', 1);
   app.use(securityHeaders);
   app.use(requestIdAndLogger);
   app.use(cors());
